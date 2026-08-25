@@ -1,3 +1,4 @@
 app/
 docs-internal/
 .vscode/
+node_modules/
