@@ -1,6 +1,6 @@
 # GlobalBooks Local Performance Experiment
 
-- Status: repeatable baseline complete; stepped-load experiment pending
+- Status: repeatable baseline and first load step complete; stepped-load experiment continuing
 - Updated: 2026-08-25
 - Scope: local Performance QA exercise, not a production capacity assessment
 
@@ -105,9 +105,125 @@ messages, and zero unacknowledged messages.
   reconciliation queries.
 - No product latency requirement or production workload model was available.
 
-## Next experiment
+## First stepped-load result
 
-Increase the arrival rate in documented steps while observing host and service processes,
-container resource use, PostgreSQL activity, and RabbitMQ queue state. Stop if the host becomes
-unstable, failures obscure diagnosis, or the local lab affects unrelated work. A limit or trend
-must be described from correlated evidence rather than latency alone.
+The first load step used the same request and response oracles at a constant arrival rate of 25
+iterations/s for 60 seconds, with 10 preallocated VUs and a maximum of 50. Run
+`step-25-20260825-1` completed 1,501 requests at 25.013 requests/s. All 6,004 checks passed, with
+zero HTTP failures, dropped iterations, or interrupted iterations.
+
+| Requests | Requests/s | Average | Median | p90 | p95 | p99 | Maximum | Failed | Dropped |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1,501 | 25.013 | 6.60 ms | 6.72 ms | 8.76 ms | 9.27 ms | 10.67 ms | 14.98 ms | 0 | 0 |
+
+PostgreSQL contained 475 rows before the step and 1,976 afterward. The 1,501 rows tagged with the
+run identifier occupied IDs 476 through 1,976, exactly matching the achieved request count.
+`pg_stat_database.tup_inserted` also increased by 1,501 during the sampled load window, while
+`numbackends` remained 11.
+
+Both RabbitMQ queues had one consumer and zero ready or unacknowledged messages at each roughly
+20-second observation during the load and after it. The sampling interval leaves open the
+possibility of short-lived backlog between observations.
+
+During the correlated load window, OrdersService averaged 8.05% CPU and peaked at 21.9%.
+PaymentsService and ShippingService each averaged less than 1% CPU and peaked at 3.0%.
+PostgreSQL and RabbitMQ showed low container CPU and stable memory. Host samples retained 82-85%
+CPU idle, about 3.3-4.1 GiB unused memory, and no interval swap-ins or swap-outs. The transient k6
+container was not included in these container samples.
+
+These observations show substantial headroom at 25 orders/s in this lab. They do not establish a
+capacity limit or bottleneck. OrdersService is the leading component to watch as demand rises,
+but its relative CPU use is only a hypothesis about future pressure, not bottleneck evidence.
+
+## Second stepped-load result
+
+Run `step-100-20260825-1` used:
+
+- constant arrival rate of 100 iterations/s for 60 seconds;
+- the same order shape, response checks, and functional thresholds;
+- 20 preallocated VUs and a maximum of 100;
+- a unique traceable run identifier; and
+- a named k6 container included in resource monitoring.
+
+The run completed 6,001 requests at 100.007 requests/s. All 24,004 checks passed, with zero HTTP
+failures, dropped iterations, or interrupted iterations.
+
+| Requests | Requests/s | Average | Median | p90 | p95 | p99 | Maximum | Failed | Dropped |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 6,001 | 100.007 | 3.00 ms | 2.90 ms | 4.23 ms | 4.59 ms | 5.58 ms | 16.34 ms | 0 | 0 |
+
+PostgreSQL contained 1,976 rows before the step and 7,977 afterward. The 6,001 distinct rows
+tagged with the run identifier occupied IDs 1,977 through 7,977, exactly matching the achieved
+request count. `pg_stat_database.tup_inserted` also increased from 2,016 to 8,017, while
+`numbackends` remained 11.
+
+The named k6 container appeared throughout the observed load window. It averaged 9.28% container
+CPU, peaked at 11.31%, and used about 20-26 MiB of memory. OrdersService averaged 16.56% CPU and
+peaked at 37.9% in host-process samples. PostgreSQL averaged 3.59% container CPU and peaked at
+4.46%; RabbitMQ averaged 9.10% and peaked at 11.28%. PaymentsService and ShippingService each
+averaged less than 5% host-process CPU. Host observations retained 78.94-82.86% CPU idle during
+the load and showed no interval swap activity.
+
+Every roughly 20-second RabbitMQ observation reported one consumer and zero ready or
+unacknowledged messages on each queue, including a post-run observation. Short-lived backlog
+between observations remains possible.
+
+The 100 orders/s demand was achieved without correctness failures, queue buildup at the sample
+points, or resource saturation. This is stronger headroom evidence, not a capacity result.
+Latency was lower than at 25 orders/s, but the capture does not identify a cause; warm state and
+short-run variance remain plausible alternatives.
+
+## Third stepped-load result
+
+Run `step-250-20260825-1` used:
+
+- constant arrival rate of 250 iterations/s for 60 seconds;
+- the same order shape, response checks, and functional thresholds;
+- 50 preallocated VUs and a maximum of 200;
+- run identifier `step-250-20260825-1`; and
+- named k6 container `globalbooks-k6-step-250` included in resource monitoring.
+
+The run completed 15,001 requests at 250.000 requests/s. All 60,004 checks passed, with zero HTTP
+failures, dropped iterations, or interrupted iterations.
+
+| Requests | Requests/s | Average | Median | p90 | p95 | p99 | Maximum | Failed | Dropped |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 15,001 | 250.000 | 1.34 ms | 1.32 ms | 1.75 ms | 1.91 ms | 2.52 ms | 11.97 ms | 0 | 0 |
+
+PostgreSQL contained 7,977 rows before the step and 22,978 afterward. The 15,001 distinct rows
+tagged with the run identifier occupied IDs 7,978 through 22,978, exactly matching the achieved
+request count. `pg_stat_database.tup_inserted` also increased by 15,001, while `numbackends`
+remained 11.
+
+During the observed load window, OrdersService averaged 11.99% CPU and peaked at 19.9% in
+host-process samples. PostgreSQL averaged 2.98% container CPU and peaked at 3.66%; RabbitMQ
+averaged 8.83% and peaked at 10.61%; and k6 averaged 10.49% and peaked at 13.78%, using about
+26-35 MiB of memory. Host observations retained 76.64-81.44% CPU idle and showed no interval
+swap activity.
+
+Each RabbitMQ queue briefly showed one unacknowledged message and then returned to zero. This is
+evidence of transient in-flight consumption, not accumulating backlog.
+
+## Stepped-load conclusion
+
+Across 25, 100, and 250 orders/s, achieved throughput tracked the requested arrival rate, all
+functional gates passed, no iterations were dropped, database reconciliation was exact, and no
+persistent RabbitMQ backlog was observed. The local system therefore showed a meaningful
+headroom trend through 250 orders/s, but no capacity limit or bottleneck was established.
+
+Median latency decreased as the arrival rate increased. The experiment does not establish why;
+warm runtime state, short-run variance, and measurement effects remain plausible. The sampled
+process CPU values also did not scale monotonically, so they should not be treated as a demand
+model.
+
+The strongest next experiment is a controlled repeat designed around one specific hypothesis,
+such as warm-state effects, with time-segmented latency evidence. A higher arbitrary arrival
+rate is lower priority because it would add persistent data without resolving the main
+uncertainty.
+
+Stop the run if unexpected HTTP or check failures or dropped iterations persist, a service exits
+or becomes unreachable, swapping or memory pressure threatens host stability, or sustained host
+saturation risks unrelated work. A latency increase or transient RabbitMQ backlog is useful
+evidence and is not by itself a stop condition. No latency SLA is imposed.
+
+No component is identified as a bottleneck from latency or relative CPU alone.
