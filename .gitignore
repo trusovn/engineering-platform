@@ -2,3 +2,4 @@ app/
 docs-internal/
 .vscode/
 node_modules/
+gb-logs/
