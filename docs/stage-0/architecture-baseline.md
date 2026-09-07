@@ -110,6 +110,24 @@ redistribution status was undetermined. On 2026-08-31, the upstream owner added 
 the fork incorporates it at app commit `eddba10`. The root [README](../../README.md) records the
 current status and ownership boundary.
 
+## Revision reconciliation (2026-09-07)
+
+The original assessment examined `app/` at commit `1d15368`. Stage 1 pins the fork at
+`eddba10` via [scripts/bootstrap-app.sh](../../scripts/bootstrap-app.sh) (repository tag
+`stage-0-complete` was also re-pointed onto the reachable Stage 0 closeout commit `4191d2e`).
+The `1d15368..eddba10` delta contains no changes to the verified Stage 0 runtime path:
+
+| Delta content | Disposition |
+|---|---|
+| `LICENSE` (upstream MIT text, fork copyright line) | Adopted; recorded in [README](../../README.md) and [known problems #16](known-problems.md) |
+| `services/catalog-service/Dockerfile` (copies a host-built WAR) | Inherited artifact; superseded by portfolio-owned, source-building Dockerfiles in Stage 1 Step 3 |
+| `services/payments-service` exercise classes (`Payment`, `PaymentProcessor`, `PaymentStatus`, `PaymentSubmissionRejectedException`) plus four test classes; `spring-boot-starter-test` added to the POM (test scope) | Not wired into any controller or messaging bean — no runtime effect on the verified path; the test dependency matters only for image-build phases in Step 3 |
+| `testing/manual/get-book-details.xml`, `.gitignore` edits | Documentation/tooling only |
+
+Full runtime observations remain attached to `1d15368` in this document and
+[baseline-verification-evidence.md](baseline-verification-evidence.md); re-verification against
+`eddba10` happens when Stage 1 builds and smokes the containerized path.
+
 ## Not in this baseline (deferred, by design)
 
 BPEL/ODE deployment, OAuth2 enforcement/provider, WS-Security enforcement, UDDI runtime, CI/CD

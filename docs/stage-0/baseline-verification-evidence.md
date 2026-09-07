@@ -2,6 +2,12 @@
 
 - Verified: 2026-08-24, single session (~16:05–16:08 +01:00), macOS arm64.
 - Inherited checkout: `app/` at commit `1d15368`.
+- Revision reconciliation (2026-09-07): Stage 1 pins the fork at `eddba10`. The delta
+  `1d15368..eddba10` adds only the upstream MIT license, a host-WAR-based catalog Dockerfile
+  (superseded by portfolio Dockerfiles), non-runtime-wired payments exercise classes with
+  test-scoped dependencies, and a manual SOAP request example. All runtime observations below
+  were made at `1d15368`; re-verification against the pinned revision is part of Stage 1
+  (Steps 3 and 6).
 - The procedure is now maintained as [running-the-baseline.md](running-the-baseline.md); this file
   preserves the originally recorded evidence and observations. Full internal log, including
   reproduce/teardown commentary, remains in `docs-internal/stage-0-baseline-verification.md`.
