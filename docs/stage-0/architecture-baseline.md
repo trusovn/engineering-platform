@@ -104,9 +104,11 @@ Per the Stage 0 guide these must be classified, not silently kept:
 
 ## Licensing status
 
-The `app/` checkout contains **no LICENSE file**. Upstream redistribution status is undetermined
-and documented in the root [README](../../README.md): the inherited source must not be copied out of
-the checkout or presented as portfolio-authored work until clarified.
+At the Stage 0 assessment revision, the `app/` checkout contained **no LICENSE file**, so upstream
+redistribution status was undetermined. On 2026-08-31, the upstream owner added an
+[MIT license](https://github.com/AchiraNadeeshan/globalbooks-soa/commit/6dd9db70124f81666ad18dc9eca7cf68a5fc987f);
+the fork incorporates it at app commit `eddba10`. The root [README](../../README.md) records the
+current status and ownership boundary.
 
 ## Not in this baseline (deferred, by design)
 

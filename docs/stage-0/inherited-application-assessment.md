@@ -185,9 +185,11 @@ Before treating any component as stable, Stage 0 still needs evidence for:
    deferred, or intentionally removed.
 8. A safe configuration contract replacing the tracked `.env` and hard-coded credentials.
 
-The ignored-checkout boundary avoids copying the inherited source into this portfolio
-repository, but it does not establish the upstream code's redistribution license. Do not copy
-or publish that source as portfolio-authored work.
+At assessment time, the ignored-checkout boundary avoided copying the inherited source into this
+portfolio repository but did not establish a redistribution license. On 2026-08-31, the upstream
+owner added an [MIT license](https://github.com/AchiraNadeeshan/globalbooks-soa/commit/6dd9db70124f81666ad18dc9eca7cf68a5fc987f);
+the fork incorporates it at app commit `eddba10`. Continue to distinguish inherited source from
+portfolio-authored work.
 
 ## Recommended Stage 0 disposition
 

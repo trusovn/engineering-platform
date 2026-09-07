@@ -19,9 +19,11 @@ This portfolio builds on the inherited **GlobalBooks SOA** application:
   [verification evidence](docs/stage-0/baseline-verification-evidence.md),
   [inherited-application assessment](docs/stage-0/inherited-application-assessment.md),
   [known problems](docs/stage-0/known-problems.md).
-- **Licensing:** the upstream clone contains no `LICENSE` file, so its redistribution status is
-  undetermined. Do not copy the inherited source out of the `app/` checkout or present it as
-  portfolio-authored work. The MIT `LICENSE` in this repository covers portfolio work only.
+- **Licensing:** the upstream owner added an
+  [MIT license](https://github.com/AchiraNadeeshan/globalbooks-soa/blob/6dd9db70124f81666ad18dc9eca7cf68a5fc987f/LICENSE)
+  at upstream commit `6dd9db7`. The fork incorporates that license at `eddba10`. The MIT
+  `LICENSE` in this portfolio repository covers portfolio work maintained here; the separate
+  `app/LICENSE` covers the application checkout.
 
 ## Performance test tooling
 
